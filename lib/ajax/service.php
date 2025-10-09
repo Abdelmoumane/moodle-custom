@@ -1,4 +1,16 @@
 <?php
+// ✅ Temporary CORS fix for local MoodleApp development
+if (isset($_SERVER['HTTP_ORIGIN'])) {
+    header("Access-Control-Allow-Origin: {$_SERVER['HTTP_ORIGIN']}");
+    header('Access-Control-Allow-Credentials: true');
+    header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
+    header('Access-Control-Allow-Headers: Origin, Content-Type, Accept, Authorization');
+}
+// ✅ Allow OPTIONS requests to return early
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+    exit(0);
+}
+
 // This file is part of Moodle - http://moodle.org/
 //
 // Moodle is free software: you can redistribute it and/or modify
@@ -86,20 +98,6 @@ foreach ($requests as $request) {
     if ($response['error']) {
         $haserror = true;
         if (!NO_MOODLE_COOKIES) {
-            // If there was an error, and this HTTP request includes a Moodle cookie (and therefore a login), reject all
-            // subsequent changes.
-            //
-            // The reason for this is that an earlier step may be performing a dependant action. Consider the following:
-            // 1) Backup a thing
-            // 2) Reset the thing to its initial state
-            // 3) Restore the thing from the backup made in step 1.
-            //
-            // In the above example you do not want steps 2 and 3 to happen if step 1 fails.
-            // Do not process the remaining requests.
-
-            // If the request came through service-nologin.php which does not allow any kind of login,
-            // then it is not possible to make changes to the DB, session, site, etc.
-            // For all other cases, we *MUST* stop processing subsequent requests.
             break;
         }
     }
